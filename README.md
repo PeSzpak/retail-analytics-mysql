@@ -6,6 +6,8 @@ Os demais exercícios da disciplina estão em [SQL-Class](https://github.com/PeS
 
 ![Painel executivo](docs/dashboard.png)
 
+**Relatório para entrega:** [`docs/Relatorio_Retail_Analytics.pdf`](docs/Relatorio_Retail_Analytics.pdf) (versão editável em `.docx` na mesma pasta), com as cinco questões respondidas.
+
 **Para apresentar e estudar:** abra `docs/guia_de_apresentacao.html`. Ele traz a cola dos 5 números, o pitch de 3 minutos com as falas, o SQL de cada KPI explicado linha a linha e as perguntas prováveis da banca com resposta.
 
 ## Resumo em cinco números
@@ -52,6 +54,8 @@ retail-analytics-mysql/
 │   ├── index.html                     Questão 3: painel executivo
 │   └── dados.js                       dados gerados pelo banco
 └── docs/
+    ├── Relatorio_Retail_Analytics.docx  relatório da entrega (editável)
+    ├── Relatorio_Retail_Analytics.pdf   relatório da entrega
     ├── guia_de_apresentacao.html      pitch, KPIs explicados e perguntas da banca
     ├── modelo_retail_analytics.png    diagrama da base
     └── dashboard.png                  captura do painel
