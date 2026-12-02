@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Analytics · Guia de apresentação e estudo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f6f9; --surface: #ffffff; --surface-2: #f8f9fb;
+    --ink: #191919; --ink-2: #5f6670; --ink-3: #8a919b;
+    --grid: #e7e7e7; --ring: rgba(11, 11, 11, 0.08);
+    --accent: #257de0; --accent-wash: rgba(37, 125, 224, 0.10);
+    --orange: #f47230; --critical-ink: #b42324; --good-ink: #006c10;
+    --hero-from: #0b1f3a; --hero-to: #143a6b;
+    --code-bg: #0f1724; --code-ink: #e6edf6; --code-kw: #7cb7ff; --code-fn: #ffcf7a; --code-cm: #8a9bb0; --code-str: #9be3a5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #171819; --surface-2: #1d1f21;
+      --ink: #efefef; --ink-2: #a3a9b1; --ink-3: #7b828b;
+      --grid: #2c2e31; --ring: rgba(255, 255, 255, 0.08);
+      --accent: #338ced; --accent-wash: rgba(51, 140, 237, 0.14);
+      --critical-ink: #f07a7b; --good-ink: #53c556;
+      --hero-from: #07111f; --hero-to: #0f2747; --code-bg: #0d1117;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero { background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); color: #fff; padding: 44px 0 40px; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.66); font-weight: 600; }
+  h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; margin: 10px 0; letter-spacing: -0.02em; }
+  .lead { margin: 0; color: rgba(255,255,255,.82); max-width: 680px; }
+  .hero a { color: #fff; }
+
+  nav.toc { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--grid); }
+  nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+  nav.toc a { flex: none; font-size: 13px; text-decoration: none; color: var(--ink-2); padding: 5px 11px; border-radius: 999px; border: 1px solid var(--ring); background: var(--surface); }
+  nav.toc a:hover { color: var(--ink); }
+
+  section { padding: 36px 0 8px; }
+  h2 { font-size: 24px; letter-spacing: -0.015em; margin: 0 0 6px; }
+  h3 { font-size: 17px; margin: 26px 0 8px; letter-spacing: -0.01em; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--ink-2); }
+  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; padding: 22px 24px; margin-top: 14px; }
+
+  .cheat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .cheat div { background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 14px; }
+  .cheat small { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+  .cheat strong { display: block; font-size: 20px; letter-spacing: -0.02em; margin: 4px 0 2px; white-space: nowrap; }
+  .cheat span { font-size: 12.5px; color: var(--ink-2); line-height: 1.4; display: block; }
+
+  .pitch { margin-top: 14px; }
+  .beat { display: grid; grid-template-columns: 110px 1fr; gap: 18px; padding: 16px 0; border-top: 1px solid var(--grid); }
+  .beat:first-child { border-top: 0; }
+  .beat .time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); font-size: 14px; }
+  .beat .time small { display: block; color: var(--ink-3); font-weight: 500; }
+  .beat blockquote { margin: 6px 0 0; padding-left: 14px; border-left: 3px solid var(--accent); color: var(--ink); font-size: 15.5px; }
+  .beat .show { font-size: 13px; color: var(--ink-2); }
+
+  .kpi-head { display: flex; align-items: center; gap: 12px; }
+  .kpi-num { width: 40px; height: 40px; border-radius: 11px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .kpi-head h2 { margin: 0; }
+  .kpi-head .val { margin-left: auto; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; white-space: nowrap; }
+
+  dl.facts { display: grid; grid-template-columns: 150px 1fr; gap: 10px 18px; margin: 16px 0 0; }
+  dl.facts dt { font-size: 13px; font-weight: 600; color: var(--ink-2); padding-top: 1px; }
+  dl.facts dd { margin: 0; }
+  .formula { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); border: 1px solid var(--ring); padding: 3px 8px; border-radius: 6px; }
+
+  pre { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 12px 0; }
+  pre .k { color: var(--code-kw); font-weight: 600; }
+  pre .f { color: var(--code-fn); }
+  pre .c { color: var(--code-cm); font-style: italic; }
+  pre .s { color: var(--code-str); }
+  .lines { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: l; }
+  .lines li { position: relative; padding: 6px 0 6px 40px; border-top: 1px dashed var(--grid); font-size: 15px; }
+  .lines li:first-child { border-top: 0; }
+  .lines li::before { counter-increment: l; content: counter(l); position: absolute; left: 0; top: 7px; width: 24px; height: 24px; border-radius: 7px; background: var(--accent-wash); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  code { font: 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); border: 1px solid var(--ring); padding: 1px 5px; border-radius: 5px; }
+  pre code { background: none; border: 0; padding: 0; font: inherit; }
+
+  .say { background: var(--accent-wash); border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+  .say b { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+  details { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; margin-top: 10px; }
+  details summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: flex-start; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "?"; flex: none; width: 22px; height: 22px; border-radius: 6px; background: var(--orange); color: #fff; font-size: 13px; display: grid; place-items: center; margin-top: 1px; }
+  details[open] summary::before { content: "✓"; background: var(--good-ink); }
+  details .ans { padding: 0 16px 14px 48px; color: var(--ink-2); }
+  details .ans b { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th { text-align: left; font-weight: 600; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--grid); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 8px; border-radius: 6px; background: var(--accent-wash); color: var(--accent); }
+  footer { color: var(--ink-3); font-size: 13px; padding: 40px 0 60px; border-top: 1px solid var(--grid); margin-top: 40px; }
+
+  @media (max-width: 760px) {
+    .cheat { grid-template-columns: 1fr 1fr; }
+    .beat { grid-template-columns: 1fr; gap: 4px; }
+    dl.facts { grid-template-columns: 1fr; gap: 2px 0; }
+    dl.facts dd { margin-bottom: 10px; }
+    .kpi-head { flex-wrap: wrap; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    details { break-inside: avoid; }
+    details .ans { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Banco de Dados II · Data Analytics Challenge</div>
+    <h1>Guia de apresentação e estudo</h1>
+    <p class="lead">Tudo que você precisa para apresentar o Retail Analytics em 3 minutos e responder às perguntas técnicas. Leia de cima para baixo. Nas perguntas, tente responder antes de abrir.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Seções">
+  <div class="wrap">
+    <a href="#cola">Cola</a>
+    <a href="#pitch">Pitch</a>
+    <a href="#tratamento">Tratamento</a>
+    <a href="#kpi1">KPI 1</a>
+    <a href="#kpi2">KPI 2</a>
+    <a href="#kpi3">KPI 3</a>
+    <a href="#kpi4">KPI 4</a>
+    <a href="#kpi5">KPI 5</a>
+    <a href="#recomendacao">Recomendação</a>
+    <a href="#conceitos">Conceitos SQL</a>
+    <a href="#banca">Perguntas da banca</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================================================================ -->
+<section id="cola">
+  <h2>A cola de 30 segundos</h2>
+  <p class="muted">Se você decorar só isto, já consegue apresentar. Período: 01/01 a 31/10/2026, 6 lojas, 60 clientes, 360 vendas.</p>
+  <div class="cheat">
+    <div><small>KPI 1</small><strong>R$ 51.248,65</strong><span>Receita líquida das 323 vendas concluídas</span></div>
+    <div><small>KPI 2</small><strong>R$ 158,66</strong><span>Ticket médio. Caiu para R$ 112,91 em set e out</span></div>
+    <div><small>KPI 3</small><strong>38,96%</strong><span>Margem bruta. O teto do catálogo é 42%</span></div>
+    <div><small>KPI 4</small><strong>10,28%</strong><span>Vendas perdidas. Boqueirão e Estação têm o dobro</span></div>
+    <div><small>KPI 5</small><strong>R$ 2.689,35</strong><span>Desconto dado, sem aumentar o volume</span></div>
+  </div>
+  <div class="say"><b>A frase que amarra tudo</b>"Todo produto sai com 42% de margem. O desconto deveria trazer mais vendas, mas não trouxe. Ele só tirou margem. Propomos um teto de 5%, só para o cliente Premium, o que devolve R$ 1.367 de margem no período."</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="pitch">
+  <h2>O pitch em 3 minutos</h2>
+  <p class="muted">Quatro blocos, como pede a Questão 5. Deixe o painel aberto e role a tela junto com a fala.</p>
+  <div class="card pitch">
+    <div class="beat">
+      <div class="time">0:00 a 0:30<small>Contexto</small></div>
+      <div>
+        <div class="show">Mostrar o cabeçalho do painel.</div>
+        <blockquote>"Somos a equipe de dados contratada pela rede. São seis lojas na região de Curitiba, 60 clientes e 360 vendas de janeiro a outubro. Antes de calcular, auditamos a base. Ela estava íntegra, então o trabalho foi transformar venda em decisão."</blockquote>
+      </div>
+    </div>
+    <div class="beat">
+      <div class="time">0:30 a 1:15<small>Indicadores</small></div>
+      <div>
+        <div class="show">Passar o dedo pelos cinco cartões, da esquerda para a direita.</div>
+        <blockquote>"Faturamos R$ 51 mil líquidos, com ticket médio de R$ 158. A margem bruta ficou em 39%, mas o catálogo permite 42%. Perdemos 10% das vendas em cancelamento e devolução, e demos R$ 2,7 mil de desconto em mais da metade das vendas."</blockquote>
+      </div>
+    </div>
+    <div class="beat">
+      <div class="time">1:15 a 2:15<small>Descobertas</small></div>
+      <div>
+        <div class="show">Faixa "O desconto não está comprando volume", depois o gráfico de margem por faixa e depois a taxa de perda por loja.</div>
+        <blockquote>"Quem compra sem desconto leva 1,69 itens por venda. Com desconto, leva 1,49. O desconto não trouxe volume, só tirou margem: de 42% sem desconto para 32% com 15%. E ele foi mais para o cliente Regular, que gasta menos, do que para o Premium. Na perda, Boqueirão e Estação concentram metade do que deixamos de faturar."</blockquote>
+      </div>
+    </div>
+    <div class="beat">
+      <div class="time">2:15 a 3:00<small>Recomendação</small></div>
+      <div>
+        <div class="show">Cartão azul da recomendação 1.</div>
+        <blockquote>"Nossa recomendação é um teto de 5% de desconto, liberado só para o cliente Premium. Com o mesmo volume, isso devolve R$ 1.367 de margem no período, e a margem sobe para 40,5%. O KPI 3 mostra no mês seguinte se funcionou. Em paralelo, um plano de perdas nas duas lojas críticas."</blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="tratamento">
+  <h2>Como os dados foram tratados</h2>
+  <p>O tratamento está em <code>sql/02_tratamento_dos_dados.sql</code> e tem três partes. Primeiro a auditoria pergunta se o dado é confiável. Depois a VIEW grava as regras de negócio. Por fim a conciliação confere que nada se perdeu.</p>
+
+  <h3>Parte A. Auditoria (10 checagens)</h3>
+  <table>
+    <thead><tr><th>Checagem</th><th>Técnica</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>Volume por tabela</td><td><code>COUNT</code> + <code>UNION ALL</code></td><td>6 lojas, 12 produtos, 60 clientes, 360 vendas</td></tr>
+      <tr><td>Valores de status</td><td><code>GROUP BY status</code></td><td>Concluída 323, Cancelada 22, Devolvida 15</td></tr>
+      <tr><td>Período</td><td><code>MIN</code>, <code>MAX</code></td><td>01/01 a 31/10/2026</td></tr>
+      <tr><td>Faixas válidas</td><td><code>NOT BETWEEN</code></td><td>nenhuma quantidade, preço ou desconto inválido</td></tr>
+      <tr><td>Política de desconto</td><td><code>GROUP BY</code></td><td>só 0%, 5%, 10% e 15%</td></tr>
+      <tr><td>Preço x catálogo</td><td><code>INNER JOIN</code></td><td>sempre igual</td></tr>
+      <tr><td>Chaves órfãs</td><td><code>LEFT JOIN ... IS NULL</code></td><td>nenhuma</td></tr>
+      <tr><td>Cadastros sem movimento</td><td><code>NOT EXISTS</code></td><td>todo cliente comprou, todo produto vendeu</td></tr>
+      <tr><td>Duplicidade</td><td><code>HAVING COUNT(*) &gt; 1</code></td><td>nenhuma</td></tr>
+      <tr><td>Margem de catálogo</td><td>cálculo por produto</td><td><b>42% em todos os produtos</b></td></tr>
+    </tbody>
+  </table>
+  <div class="say"><b>Como explicar</b>"A base não tinha sujeira. Então o tratamento foi decidir regras: o que conta como receita, como aplicar o desconto e como estimar o custo. E a última checagem deu a pista da análise: se todo produto tem 42% de margem, qualquer margem menor que isso vem do desconto."</div>
+
+  <h3>Parte B. A VIEW <code>vw_vendas_tratadas</code></h3>
+  <p>A VIEW junta as quatro tabelas uma vez só e calcula os valores de cada venda. Os cinco KPIs leem dela.</p>
+<pre><code><span class="k">CREATE OR REPLACE VIEW</span> vw_vendas_tratadas <span class="k">AS</span>
+<span class="k">SELECT</span> v.id <span class="k">AS</span> venda_id, v.data_venda,
+       <span class="f">DATE_FORMAT</span>(v.data_venda, <span class="s">'%Y-%m'</span>)       <span class="k">AS</span> mes_referencia,
+       l.nome <span class="k">AS</span> loja, p.categoria, c.segmento, v.quantidade, v.desconto_percentual, v.status,
+       <span class="k">CASE WHEN</span> v.status = <span class="s">'Concluída'</span> <span class="k">THEN</span> 1 <span class="k">ELSE</span> 0 <span class="k">END</span>  <span class="k">AS</span> venda_concluida,
+       v.quantidade * v.preco_unitario                         <span class="k">AS</span> receita_bruta,
+       v.quantidade * v.preco_unitario * v.desconto_percentual / 100   <span class="k">AS</span> valor_desconto,
+       v.quantidade * v.preco_unitario * (1 - v.desconto_percentual / 100) <span class="k">AS</span> receita_liquida,
+       v.quantidade * p.custo_unitario                          <span class="k">AS</span> custo_total,
+       <span class="c">-- margem_bruta = receita_liquida - custo_total</span>
+       ...
+<span class="k">FROM</span> vendas v
+<span class="k">INNER JOIN</span> lojas    l <span class="k">ON</span> l.id = v.loja_id
+<span class="k">INNER JOIN</span> produtos p <span class="k">ON</span> p.id = v.produto_id
+<span class="k">INNER JOIN</span> clientes c <span class="k">ON</span> c.id = v.cliente_id;</code></pre>
+  <ol class="lines">
+    <li><b>Por que VIEW.</b> A regra fica escrita num lugar só. Se a diretoria mudar a definição de receita, muda-se a VIEW e os cinco KPIs acompanham.</li>
+    <li><b>Por que <code>INNER JOIN</code>.</b> A auditoria provou que não há venda órfã, então nenhuma linha se perde no INNER. Um LEFT JOIN daria o mesmo resultado.</li>
+    <li><b>Por que a flag <code>venda_concluida</code>.</b> As canceladas e devolvidas ficam na VIEW porque alimentam o KPI 4. Cada KPI decide se filtra.</li>
+    <li><b>Conciliação.</b> 360 linhas na tabela e 360 na VIEW, R$ 53.938,00 de receita bruta nas duas.</li>
+  </ol>
+</section>
+
+<!-- ================================================================ -->
+<section id="kpi1">
+  <div class="kpi-head"><div class="kpi-num">1</div><h2>Receita líquida</h2><span class="val">R$ 51.248,65</span></div>
+  <dl class="facts">
+    <dt>Pergunta</dt><dd>Quanto a rede faturou de fato, e a tendência é de alta ou de queda?</dd>
+    <dt>Fórmula</dt><dd><span class="formula">Σ quantidade × preço × (1 − desconto/100)</span>, só vendas concluídas</dd>
+    <dt>Por que importa</dt><dd>É o dinheiro que entrou. A receita bruta (R$ 53.938,00) ignora o desconto, e as vendas canceladas ou devolvidas não geraram caixa.</dd>
+    <dt>No painel</dt><dd>Primeiro cartão, gráfico "Receita líquida por mês" e "Receita por categoria".</dd>
+  </dl>
+<pre><code><span class="c">-- 1.a Consulta principal</span>
+<span class="k">SELECT</span> <span class="f">ROUND</span>(<span class="f">SUM</span>(receita_liquida), 2) <span class="k">AS</span> receita_liquida,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(receita_bruta), 2)   <span class="k">AS</span> receita_bruta,
+       <span class="f">COUNT</span>(*)                       <span class="k">AS</span> vendas_concluidas,
+       <span class="f">SUM</span>(quantidade)                <span class="k">AS</span> itens_vendidos
+<span class="k">FROM</span> vw_vendas_tratadas
+<span class="k">WHERE</span> venda_concluida = 1;</code></pre>
+  <ol class="lines">
+    <li><code>SUM(receita_liquida)</code> soma o valor já com desconto, calculado na VIEW.</li>
+    <li><code>COUNT(*)</code> conta as vendas e <code>SUM(quantidade)</code> conta os itens (323 vendas, 512 itens).</li>
+    <li><code>WHERE venda_concluida = 1</code> aplica a regra de que só venda concluída é receita.</li>
+  </ol>
+
+  <h3>Detalhe: evolução mensal com <code>LAG</code></h3>
+<pre><code><span class="k">WITH</span> receita_mensal <span class="k">AS</span> (
+  <span class="k">SELECT</span> mes_referencia, <span class="f">ROUND</span>(<span class="f">SUM</span>(receita_liquida), 2) <span class="k">AS</span> receita_liquida
+  <span class="k">FROM</span> vw_vendas_tratadas <span class="k">WHERE</span> venda_concluida = 1
+  <span class="k">GROUP BY</span> mes_referencia
+)
+<span class="k">SELECT</span> mes_referencia, receita_liquida,
+       <span class="f">ROUND</span>(100 * (receita_liquida - <span class="f">LAG</span>(receita_liquida) <span class="k">OVER</span> (<span class="k">ORDER BY</span> mes_referencia))
+                 / <span class="f">LAG</span>(receita_liquida) <span class="k">OVER</span> (<span class="k">ORDER BY</span> mes_referencia), 1) <span class="k">AS</span> variacao_pct
+<span class="k">FROM</span> receita_mensal;</code></pre>
+  <ol class="lines">
+    <li>A CTE <code>receita_mensal</code> agrupa por mês. É um passo intermediário com nome.</li>
+    <li><code>LAG()</code> lê o valor do mês anterior sem juntar as linhas. Assim dá para calcular a variação mês a mês. Em janeiro o resultado é NULL, porque não existe mês anterior.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Mês</th><th class="n">Receita</th><th class="n">Vendas</th><th class="n">Variação</th></tr></thead>
+    <tbody>
+      <tr><td>jan</td><td class="n">5.851,95</td><td class="n">37</td><td class="n">–</td></tr>
+      <tr><td>fev</td><td class="n">3.165,55</td><td class="n">26</td><td class="n">−45,9%</td></tr>
+      <tr><td>mar</td><td class="n">4.906,70</td><td class="n">29</td><td class="n">+55,0%</td></tr>
+      <tr><td>abr</td><td class="n">4.299,85</td><td class="n">26</td><td class="n">−12,4%</td></tr>
+      <tr><td>mai</td><td class="n"><b>6.967,20</b></td><td class="n">29</td><td class="n">+62,0%</td></tr>
+      <tr><td>jun</td><td class="n">6.905,20</td><td class="n">35</td><td class="n">−0,9%</td></tr>
+      <tr><td>jul</td><td class="n">6.015,55</td><td class="n">38</td><td class="n">−12,9%</td></tr>
+      <tr><td>ago</td><td class="n">5.571,35</td><td class="n">36</td><td class="n">−7,4%</td></tr>
+      <tr><td>set</td><td class="n">3.872,60</td><td class="n">35</td><td class="n">−30,5%</td></tr>
+      <tr><td>out</td><td class="n">3.692,70</td><td class="n">32</td><td class="n">−4,6%</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:10px">Por categoria: Vestuário 30,3%, Calçados 28,4%, Eletrônicos 22,1%, Acessórios 19,2% da receita.</p>
+  <div class="say"><b>Como explicar</b>"Faturamos R$ 51 mil líquidos. O pico foi em maio e junho. Em setembro e outubro o número de vendas continuou normal, mas a receita caiu. Isso mostra que o problema não foi falta de cliente, foi o valor de cada venda, e é isso que o KPI 2 investiga."</div>
+  <details><summary>Por que receita líquida e não bruta?</summary><div class="ans">A bruta é o preço de tabela. O cliente pagou a líquida, já com o desconto. Usar a bruta mostraria R$ 2.689,35 que nunca entraram no caixa.</div></details>
+  <details><summary>Por que a venda devolvida não conta como receita?</summary><div class="ans">O dinheiro foi estornado. No resultado do período ela vale zero, igual à cancelada. Ela continua na VIEW porque entra no KPI 4.</div></details>
+</section>
+
+<!-- ================================================================ -->
+<section id="kpi2">
+  <div class="kpi-head"><div class="kpi-num">2</div><h2>Ticket médio</h2><span class="val">R$ 158,66</span></div>
+  <dl class="facts">
+    <dt>Pergunta</dt><dd>Quanto vale cada venda, e quais lojas vendem melhor e não só mais?</dd>
+    <dt>Fórmula</dt><dd><span class="formula">receita líquida ÷ número de vendas concluídas</span></dd>
+    <dt>Por que importa</dt><dd>Separa volume de valor. A Estação tem o maior número de pedidos (61) e um dos menores tickets.</dd>
+    <dt>No painel</dt><dd>Segundo cartão e gráfico "Ticket médio por loja", com a linha da média.</dd>
+  </dl>
+<pre><code><span class="c">-- 2.a Consulta principal</span>
+<span class="k">SELECT</span> <span class="f">ROUND</span>(<span class="f">SUM</span>(receita_liquida) / <span class="f">COUNT</span>(*), 2) <span class="k">AS</span> ticket_medio
+<span class="k">FROM</span> vw_vendas_tratadas
+<span class="k">WHERE</span> venda_concluida = 1;
+
+<span class="c">-- 2.b Detalhe: classificação de cada loja contra a média da rede</span>
+<span class="k">CASE</span>
+  <span class="k">WHEN</span> ticket_medio &gt;= (<span class="k">SELECT</span> <span class="f">SUM</span>(receita_liquida) / <span class="f">COUNT</span>(*)
+                        <span class="k">FROM</span> vw_vendas_tratadas <span class="k">WHERE</span> venda_concluida = 1)
+    <span class="k">THEN</span> <span class="s">'ACIMA DA MÉDIA'</span>
+  <span class="k">ELSE</span> <span class="s">'ABAIXO DA MÉDIA'</span>
+<span class="k">END AS</span> posicao</code></pre>
+  <ol class="lines">
+    <li>Ticket é receita dividida por vendas. <code>AVG(receita_liquida)</code> daria o mesmo valor, porque cada linha é uma venda. <code>SUM / COUNT</code> deixa a definição explícita.</li>
+    <li>No detalhe, uma CTE calcula o ticket de cada loja. O <code>CASE</code> compara com a média da rede, que vem de uma subquery escalar (uma consulta que devolve um único valor).</li>
+  </ol>
+  <table>
+    <thead><tr><th>Loja</th><th>Cidade</th><th class="n">Ticket</th><th class="n">Itens/venda</th><th>Posição</th></tr></thead>
+    <tbody>
+      <tr><td>Oeste</td><td>Araucária</td><td class="n"><b>191,21</b></td><td class="n">1,74</td><td>acima</td></tr>
+      <tr><td>Shopping Sul</td><td>S. J. dos Pinhais</td><td class="n">176,55</td><td class="n">1,66</td><td>acima</td></tr>
+      <tr><td>Norte</td><td>Colombo</td><td class="n">166,63</td><td class="n">1,56</td><td>acima</td></tr>
+      <tr><td>Estação</td><td>Curitiba</td><td class="n">142,55</td><td class="n">1,48</td><td>abaixo</td></tr>
+      <tr><td>Centro</td><td>Curitiba</td><td class="n">142,02</td><td class="n">1,53</td><td>abaixo</td></tr>
+      <tr><td>Boqueirão</td><td>Curitiba</td><td class="n">133,97</td><td class="n">1,57</td><td>abaixo</td></tr>
+    </tbody>
+  </table>
+  <div class="say"><b>Como explicar</b>"O ticket médio é R$ 158. As três lojas de Curitiba ficam abaixo da média. A loja Oeste, em Araucária, lidera com R$ 191 porque vende mais itens por pedido. Em setembro e outubro o ticket da rede caiu para R$ 112."</div>
+  <details><summary>Qual a diferença entre ticket médio e receita?</summary><div class="ans">Receita é o total. Ticket é o valor de cada venda. Uma loja pode faturar muito com muitos pedidos baratos. O ticket mostra a qualidade da venda, não a quantidade.</div></details>
+  <details><summary>O que é uma subquery escalar?</summary><div class="ans">Uma consulta entre parênteses que devolve <b>uma linha e uma coluna</b>. Por isso ela pode ser usada como se fosse um número, dentro de um <code>CASE</code> ou de um <code>WHERE</code>.</div></details>
+</section>
+
+<!-- ================================================================ -->
+<section id="kpi3">
+  <div class="kpi-head"><div class="kpi-num">3</div><h2>Margem bruta estimada</h2><span class="val">38,96%</span></div>
+  <dl class="facts">
+    <dt>Pergunta</dt><dd>De cada R$ 100 vendidos, quanto sobra depois de pagar o custo do produto?</dd>
+    <dt>Fórmula</dt><dd><span class="formula">(receita líquida − quantidade × custo_unitario) ÷ receita líquida</span></dd>
+    <dt>Por que importa</dt><dd>Faturar muito com margem baixa não paga a operação. É "estimada" porque a base não tem frete, imposto nem comissão.</dd>
+    <dt>No painel</dt><dd>Terceiro cartão, com a régua até o teto de 42%, e o gráfico "Para onde vai cada R$ 100 vendidos".</dd>
+  </dl>
+<pre><code><span class="c">-- 3.a Consulta principal</span>
+<span class="k">SELECT</span> <span class="f">ROUND</span>(<span class="f">SUM</span>(margem_bruta), 2)                              <span class="k">AS</span> margem_bruta,
+       <span class="f">ROUND</span>(100 * <span class="f">SUM</span>(margem_bruta) / <span class="f">SUM</span>(receita_liquida), 2) <span class="k">AS</span> margem_pct,
+       <span class="f">ROUND</span>(100 * (<span class="f">SUM</span>(receita_bruta) - <span class="f">SUM</span>(custo_total))
+                 / <span class="f">SUM</span>(receita_bruta), 2)                   <span class="k">AS</span> margem_potencial_pct
+<span class="k">FROM</span> vw_vendas_tratadas
+<span class="k">WHERE</span> venda_concluida = 1;</code></pre>
+  <ol class="lines">
+    <li>A margem em % é a <b>soma</b> da margem dividida pela <b>soma</b> da receita. Assim uma jaqueta de R$ 249 pesa mais que uma meia de R$ 19. A média das margens de cada linha daria o mesmo peso às duas.</li>
+    <li><code>margem_potencial_pct</code> calcula a margem sobre a receita bruta, como se ninguém tivesse dado desconto. O resultado é 42%, o teto.</li>
+  </ol>
+  <table>
+    <thead><tr><th>De cada R$ 100 brutos</th><th class="n">Sem desconto (teto)</th><th class="n">Real</th></tr></thead>
+    <tbody>
+      <tr><td>Custo do produto</td><td class="n">R$ 58</td><td class="n">R$ 58</td></tr>
+      <tr><td>Margem bruta</td><td class="n">R$ 42</td><td class="n">R$ 37</td></tr>
+      <tr><td>Desconto</td><td class="n">R$ 0</td><td class="n">R$ 5</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:10px">Por categoria a margem quase não muda: Vestuário 39,2%, Calçados 39,0%, Eletrônicos 38,8%, Acessórios 38,7%.</p>
+  <div class="say"><b>Como explicar</b>"A margem foi 39%, mas o catálogo permite 42%. Como todos os produtos têm a mesma margem de catálogo, a diferença não é o mix de produtos. É o desconto. De cada R$ 100, R$ 5 viraram desconto e saíram direto da margem."</div>
+  <details><summary>Margem bruta é lucro?</summary><div class="ans">Não. É a receita menos o custo do produto. Lucro ainda desconta aluguel, salário, frete, imposto e comissão, que não estão na base.</div></details>
+  <details><summary>Por que a margem por categoria é quase igual?</summary><div class="ans">Porque todo produto tem 42% de margem de catálogo (checagem A10 da auditoria). O que varia de uma categoria para outra é só quanto desconto cada uma recebeu.</div></details>
+</section>
+
+<!-- ================================================================ -->
+<section id="kpi4">
+  <div class="kpi-head"><div class="kpi-num">4</div><h2>Taxa de perda de vendas</h2><span class="val">10,28%</span></div>
+  <dl class="facts">
+    <dt>Pergunta</dt><dd>Quanto do que foi vendido não virou receita, e onde isso se concentra?</dd>
+    <dt>Fórmula</dt><dd><span class="formula">(canceladas + devolvidas) ÷ total de vendas</span>, ou seja, 37 de 360</dd>
+    <dt>Por que importa</dt><dd>Cada venda perdida já consumiu atendimento, estoque e logística. São R$ 5.884,70 que a rede quase teve.</dd>
+    <dt>No painel</dt><dd>Quarto cartão, com alerta, e o gráfico "Taxa de perda por loja", com semáforo.</dd>
+  </dl>
+<pre><code><span class="c">-- 4.a Consulta principal</span>
+<span class="k">SELECT</span> <span class="f">ROUND</span>(100 * <span class="f">SUM</span>(venda_concluida = 0) / <span class="f">COUNT</span>(*), 2) <span class="k">AS</span> taxa_perda_pct,
+       <span class="f">SUM</span>(status = <span class="s">'Cancelada'</span>)                            <span class="k">AS</span> canceladas,
+       <span class="f">SUM</span>(status = <span class="s">'Devolvida'</span>)                            <span class="k">AS</span> devolvidas,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(<span class="k">CASE WHEN</span> venda_concluida = 0
+                      <span class="k">THEN</span> receita_liquida <span class="k">ELSE</span> 0 <span class="k">END</span>), 2) <span class="k">AS</span> receita_perdida
+<span class="k">FROM</span> vw_vendas_tratadas;   <span class="c">-- sem WHERE: aqui precisamos de todas as vendas</span>
+
+<span class="c">-- 4.b Semáforo por loja</span>
+<span class="k">CASE</span> <span class="k">WHEN</span> taxa_perda_pct &gt;= 13 <span class="k">THEN</span> <span class="s">'CRÍTICO'</span>
+     <span class="k">WHEN</span> taxa_perda_pct &gt;= 10 <span class="k">THEN</span> <span class="s">'ATENÇÃO'</span>
+     <span class="k">ELSE</span> <span class="s">'OK'</span> <span class="k">END AS</span> semaforo</code></pre>
+  <ol class="lines">
+    <li><code>SUM(status = 'Cancelada')</code>: no MySQL uma comparação vale 1 quando é verdadeira e 0 quando é falsa. Somar isso conta as linhas canceladas. É um atalho para <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code>.</li>
+    <li>Este é o único KPI <b>sem</b> <code>WHERE venda_concluida = 1</code>, porque o denominador é o total de vendas.</li>
+    <li>O <code>CASE</code> do detalhe vira o semáforo do painel. A ordem dos <code>WHEN</code> importa: o primeiro verdadeiro vence.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Loja</th><th class="n">Canc.</th><th class="n">Dev.</th><th class="n">Taxa</th><th class="n">Perdido</th><th>Semáforo</th></tr></thead>
+    <tbody>
+      <tr><td>Boqueirão</td><td class="n">6</td><td class="n">2</td><td class="n"><b>14,5%</b></td><td class="n">1.502,40</td><td style="color:var(--critical-ink);font-weight:600">Crítico</td></tr>
+      <tr><td>Estação</td><td class="n">6</td><td class="n">4</td><td class="n"><b>14,1%</b></td><td class="n">1.416,75</td><td style="color:var(--critical-ink);font-weight:600">Crítico</td></tr>
+      <tr><td>Shopping Sul</td><td class="n">4</td><td class="n">3</td><td class="n">11,1%</td><td class="n">1.401,10</td><td>Atenção</td></tr>
+      <tr><td>Oeste</td><td class="n">1</td><td class="n">3</td><td class="n">7,4%</td><td class="n">580,60</td><td style="color:var(--good-ink);font-weight:600">OK</td></tr>
+      <tr><td>Norte</td><td class="n">2</td><td class="n">2</td><td class="n">6,9%</td><td class="n">496,45</td><td style="color:var(--good-ink);font-weight:600">OK</td></tr>
+      <tr><td>Centro</td><td class="n">3</td><td class="n">1</td><td class="n">6,8%</td><td class="n">487,40</td><td style="color:var(--good-ink);font-weight:600">OK</td></tr>
+    </tbody>
+  </table>
+  <div class="say"><b>Como explicar</b>"Uma em cada dez vendas não virou receita. Mas o problema não está espalhado. Boqueirão e Estação têm 35% dos pedidos e 49,6% de tudo que perdemos, o dobro da taxa de Centro e Norte. É lá que a ação tem que começar."</div>
+  <details><summary>Por que o limite do semáforo é 13% e 10%?</summary><div class="ans">10% fica perto da taxa da rede (10,28%). Acima dela a loja está pior que a média e entra em atenção. 13% marca o grupo que se destaca muito, com cerca de 1,3 vez a média. Foi uma escolha da equipe, e ela pode ser ajustada no <code>CASE</code>.</div></details>
+  <details><summary>Por que somar cancelada com devolvida?</summary><div class="ans">Para a receita do período as duas valem zero. O 4.b mostra as duas separadas. Isso permite agir diferente em cada caso: cancelamento costuma ser problema de venda, e devolução, de produto ou expectativa.</div></details>
+</section>
+
+<!-- ================================================================ -->
+<section id="kpi5">
+  <div class="kpi-head"><div class="kpi-num">5</div><h2>Impacto do desconto</h2><span class="val">R$ 2.689,35</span></div>
+  <dl class="facts">
+    <dt>Pergunta</dt><dd>O desconto compra volume ou só entrega margem?</dd>
+    <dt>Fórmula</dt><dd><span class="formula">valor do desconto ÷ receita bruta</span> (4,99%), e a margem e os itens por venda em cada faixa</dd>
+    <dt>Por que importa</dt><dd>Desconto só vale a pena se o cliente leva mais. Se a quantidade não sobe, é dinheiro deixado na mesa.</dd>
+    <dt>No painel</dt><dd>Quinto cartão, "Margem por faixa de desconto" e "Quem recebe o desconto".</dd>
+  </dl>
+<pre><code><span class="c">-- 5.b O que acontece em cada faixa</span>
+<span class="k">SELECT</span> <span class="f">CONCAT</span>(<span class="f">ROUND</span>(desconto_percentual), <span class="s">'%'</span>)                  <span class="k">AS</span> faixa_desconto,
+       <span class="f">COUNT</span>(*)                                                 <span class="k">AS</span> vendas,
+       <span class="f">ROUND</span>(<span class="f">AVG</span>(quantidade), 2)                                <span class="k">AS</span> itens_por_venda,
+       <span class="f">ROUND</span>(100 * <span class="f">SUM</span>(margem_bruta) / <span class="f">SUM</span>(receita_liquida), 1) <span class="k">AS</span> margem_pct
+<span class="k">FROM</span> vw_vendas_tratadas
+<span class="k">WHERE</span> venda_concluida = 1
+<span class="k">GROUP BY</span> desconto_percentual
+<span class="k">ORDER BY</span> desconto_percentual;</code></pre>
+  <ol class="lines">
+    <li>O <code>GROUP BY desconto_percentual</code> cria uma linha por faixa (0, 5, 10 e 15%).</li>
+    <li><code>AVG(quantidade)</code> é a prova central. Se o desconto funcionasse, os itens por venda subiriam junto com o desconto. Não sobem.</li>
+    <li>O 5.c usa <code>COUNT(DISTINCT cliente_id)</code> para contar clientes, e não compras, em cada segmento.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Faixa</th><th class="n">Vendas</th><th class="n">Itens/venda</th><th class="n">Ticket</th><th class="n">Margem</th></tr></thead>
+    <tbody>
+      <tr><td>Sem desconto</td><td class="n">149</td><td class="n"><b>1,69</b></td><td class="n">184,55</td><td class="n"><b>42,0%</b></td></tr>
+      <tr><td>5%</td><td class="n">57</td><td class="n">1,35</td><td class="n">143,38</td><td class="n">38,9%</td></tr>
+      <tr><td>10%</td><td class="n">58</td><td class="n">1,60</td><td class="n">129,21</td><td class="n">35,6%</td></tr>
+      <tr><td>15%</td><td class="n">59</td><td class="n">1,53</td><td class="n">137,01</td><td class="n">31,8%</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Segmento</th><th class="n">Clientes</th><th class="n">Receita por cliente</th><th class="n">Compras com desconto</th></tr></thead>
+    <tbody>
+      <tr><td>Premium</td><td class="n">23</td><td class="n"><b>980,95</b></td><td class="n">47,9%</td></tr>
+      <tr><td>Novo</td><td class="n">19</td><td class="n">796,35</td><td class="n">56,7%</td></tr>
+      <tr><td>Regular</td><td class="n">18</td><td class="n">753,12</td><td class="n"><b>60,7%</b></td></tr>
+    </tbody>
+  </table>
+  <div class="say"><b>Como explicar</b>"Este é o achado principal. Quem compra sem desconto leva mais itens, 1,69 por venda. Com desconto, a quantidade não sobe, mas a margem cai: de 42% para 32% na faixa de 15%. E o desconto foi mais para o cliente Regular, que gasta menos, do que para o Premium, que gasta mais."</div>
+  <details><summary>Correlação não é causa. Como você sabe que o desconto não ajudou?</summary><div class="ans">Não afirmamos causa. Afirmamos que, nesta base, <b>não há sinal</b> de que o desconto aumentou a quantidade: a faixa sem desconto tem a maior média de itens. Por isso a recomendação inclui medir o KPI 3 e o KPI 5 depois da mudança, para confirmar.</div></details>
+  <details><summary>Por que contar clientes com <code>COUNT(DISTINCT)</code>?</summary><div class="ans">Um mesmo cliente compra várias vezes. <code>COUNT(*)</code> contaria compras. <code>COUNT(DISTINCT cliente_id)</code> conta cada cliente uma vez só, o que permite calcular a receita por cliente.</div></details>
+</section>
+
+<!-- ================================================================ -->
+<section id="recomendacao">
+  <h2>A recomendação e a conta por trás dela</h2>
+  <p><b>Teto de 5% de desconto, liberado só para Premium.</b> A simulação 5.d recalcula as vendas que tiveram 10% ou 15% como se tivessem tido 5%.</p>
+<pre><code><span class="k">SUM</span>(<span class="k">CASE WHEN</span> desconto_percentual &gt; 5
+         <span class="k">THEN</span> receita_bruta * (desconto_percentual - 5) / 100
+         <span class="k">ELSE</span> 0 <span class="k">END</span>)   <span class="c">-- desconto que deixaria de ser dado</span></code></pre>
+  <table>
+    <thead><tr><th>Item</th><th class="n">Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Vendas afetadas (10% e 15%)</td><td class="n">117</td></tr>
+      <tr><td>Margem recuperada no período</td><td class="n"><b>R$ 1.367,35</b> (+6,8%)</td></tr>
+      <tr><td>Margem antes e depois</td><td class="n">38,96% → 40,54%</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px"><b>A premissa.</b> O volume não muda. Ela se apoia no 5.b, onde o desconto não aumentou os itens por venda. Se o professor questionar, é a resposta.</p>
+  <h3>As outras duas ações</h3>
+  <ol class="lines">
+    <li><b>Plano de perdas em Boqueirão e Estação.</b> Motivo obrigatório para todo cancelamento e devolução, e conferência do pedido antes de fechar. São R$ 2.919,15 em jogo. Mede com o KPI 4.</li>
+    <li><b>Recuperar o ticket.</b> Kits e venda casada nas lojas de Curitiba, copiando a loja Oeste (1,74 itens por venda). Meta: voltar de R$ 112,91 para R$ 158,66. Mede com o KPI 2.</li>
+  </ol>
+</section>
+
+<!-- ================================================================ -->
+<section id="conceitos">
+  <h2>Os conceitos SQL usados</h2>
+  <table>
+    <thead><tr><th>Conceito</th><th>Onde aparece</th><th>Em uma frase</th></tr></thead>
+    <tbody>
+      <tr><td><code>VIEW</code></td><td>02, camada tratada</td><td>Consulta salva com nome. Não guarda dado, recalcula a cada leitura.</td></tr>
+      <tr><td><code>INNER JOIN</code></td><td>VIEW</td><td>Junta as tabelas e mantém só as linhas que têm par dos dois lados.</td></tr>
+      <tr><td><code>LEFT JOIN ... IS NULL</code></td><td>auditoria A7</td><td>Mantém todas as linhas da esquerda. O NULL revela quem não tem par.</td></tr>
+      <tr><td><code>NOT EXISTS</code></td><td>auditoria A8</td><td>Verdadeiro quando a subconsulta não acha nenhuma linha.</td></tr>
+      <tr><td><code>GROUP BY</code> + <code>HAVING</code></td><td>auditoria A9</td><td>HAVING filtra grupos depois de agrupar, e WHERE filtra linhas antes.</td></tr>
+      <tr><td><code>WITH</code> (CTE)</td><td>KPIs 1, 2, 4, 5</td><td>Passo intermediário com nome, lido de cima para baixo.</td></tr>
+      <tr><td><code>LAG() OVER</code></td><td>KPI 1.b</td><td>Window function que lê a linha anterior sem agrupar.</td></tr>
+      <tr><td><code>CASE WHEN</code></td><td>VIEW, KPIs 2, 4, 5</td><td>If/else dentro do SELECT. O primeiro WHEN verdadeiro vence.</td></tr>
+      <tr><td><code>SUM(condição)</code></td><td>KPI 4</td><td>Conta as linhas em que a condição é verdadeira (vale 1 ou 0).</td></tr>
+      <tr><td>Subquery escalar</td><td>KPIs 1.c, 2.b</td><td>Consulta que devolve um único valor e é usada como número.</td></tr>
+      <tr><td><code>COUNT(DISTINCT)</code></td><td>KPI 5.c</td><td>Conta valores diferentes, como clientes e não compras.</td></tr>
+      <tr><td><code>JSON_OBJECT</code>, <code>JSON_ARRAYAGG</code></td><td>04, exportação</td><td>Monta o JSON que o painel lê, direto do banco.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section id="banca">
+  <h2>Perguntas da banca</h2>
+  <p class="muted">Tente responder em voz alta antes de abrir.</p>
+  <details><summary>Por que vocês escolheram esses cinco KPIs?</summary><div class="ans">São os cinco temas que o próprio quadro da base sugere: receita, quantidade, desconto, margem e status. Cada um responde a uma pergunta que leva a uma decisão. Receita mostra a tendência, ticket mostra a qualidade da venda, margem mostra o que sobra, perda mostra o que escapa e desconto mostra a causa da margem baixa.</div></details>
+  <details><summary>Por que usar uma VIEW em vez de repetir os JOINs?</summary><div class="ans">A regra de negócio fica num lugar só. Se a definição de receita mudar, corrige-se a VIEW, e os cinco KPIs acompanham. Também deixa cada consulta de KPI curta e fácil de ler.</div></details>
+  <details><summary>Uma VIEW guarda os dados?</summary><div class="ans">Não. Ela guarda a consulta. Cada SELECT na VIEW roda a consulta de novo sobre as tabelas. Se uma venda mudar na tabela, a VIEW já mostra o valor novo.</div></details>
+  <details><summary>Por que não apagaram as vendas canceladas na limpeza?</summary><div class="ans">Porque elas são o KPI 4. Apagar esconderia R$ 5.884,70 em vendas perdidas. A VIEW marca com <code>venda_concluida</code> e cada KPI decide se filtra.</div></details>
+  <details><summary>A base tinha algum problema de qualidade?</summary><div class="ans">Não. As dez checagens deram zero problema: nenhum nulo, órfão, duplicado, valor fora de faixa ou preço diferente do catálogo. O tratamento foi de regra de negócio, não de limpeza.</div></details>
+  <details><summary>Qual a diferença entre WHERE e HAVING?</summary><div class="ans"><code>WHERE</code> filtra as linhas antes do <code>GROUP BY</code>. <code>HAVING</code> filtra os grupos depois. Por isso <code>COUNT(*) &gt; 1</code>, que só existe depois de agrupar, precisa estar no HAVING.</div></details>
+  <details><summary>O que o LAG faz que um GROUP BY não faz?</summary><div class="ans">O GROUP BY junta linhas e perde o detalhe. O <code>LAG</code> mantém uma linha por mês e ainda lê o valor do mês anterior, o que permite calcular a variação.</div></details>
+  <details><summary>O dashboard está ligado ao banco?</summary><div class="ans">Não ao vivo, e o enunciado não exige. Mas os números não foram digitados. O script <code>gerar_dashboard.sh</code> roda a consulta 04, que monta um JSON com <code>JSON_OBJECT</code>, e grava o arquivo que o painel lê. Se a base mudar, basta rodar o script de novo.</div></details>
+  <details><summary>Qual é a principal limitação da análise?</summary><div class="ans">A margem é bruta: não há frete, imposto nem comissão. E a simulação supõe volume constante com o teto de desconto. A base apoia essa premissa, mas só a medição depois da mudança confirma.</div></details>
+  <details><summary>Se você tivesse que escolher uma única ação, qual seria?</summary><div class="ans">O teto de 5% de desconto só para Premium. É a ação mais barata (uma regra no caixa), tem impacto calculado (+R$ 1.367,35 de margem) e já tem o indicador para medir (KPI 3).</div></details>
+</section>
+
+<footer>
+  Retail Analytics · Banco de Dados II · Números de <code>sql/03_kpis.sql</code>, conferidos no MySQL 8. Painel em <code>dashboard/index.html</code>.
+</footer>
+</main>
+</body>
+</html>

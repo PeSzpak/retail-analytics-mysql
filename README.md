@@ -6,6 +6,8 @@ Os demais exercícios da disciplina estão em [SQL-Class](https://github.com/PeS
 
 ![Painel executivo](docs/dashboard.png)
 
+**Para apresentar e estudar:** abra `docs/guia_de_apresentacao.html`. Ele traz a cola dos 5 números, o pitch de 3 minutos com as falas, o SQL de cada KPI explicado linha a linha e as perguntas prováveis da banca com resposta.
+
 ## Resumo em cinco números
 
 | KPI | Resultado | O que significa |
@@ -50,6 +52,7 @@ retail-analytics-mysql/
 │   ├── index.html                     Questão 3: painel executivo
 │   └── dados.js                       dados gerados pelo banco
 └── docs/
+    ├── guia_de_apresentacao.html      pitch, KPIs explicados e perguntas da banca
     ├── modelo_retail_analytics.png    diagrama da base
     └── dashboard.png                  captura do painel
 ```
