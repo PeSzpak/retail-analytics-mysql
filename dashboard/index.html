@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Analytics · Painel Executivo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --ink: #191919;
+    --ink-2: #5f6670;
+    --ink-3: #8a919b;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --ring: rgba(11, 11, 11, 0.08);
+    --accent: #257de0;
+    --accent-soft: #84b9f3;
+    --accent-wash: rgba(37, 125, 224, 0.10);
+    --orange: #f47230;
+    --neutral-fill: #c9ced6;
+    --ramp-1: #84b9f3;
+    --ramp-2: #338ced;
+    --ramp-3: #1b64be;
+    --ramp-4: #0e3d7e;
+    --good: #0aac23;
+    --good-ink: #006c10;
+    --serious: #f18a59;
+    --critical: #dc3c3d;
+    --critical-ink: #b42324;
+    --band: rgba(220, 60, 61, 0.06);
+    --hero-from: #0b1f3a;
+    --hero-to: #143a6b;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #171819; --surface-2: #1d1f21;
+      --ink: #efefef; --ink-2: #a3a9b1; --ink-3: #7b828b;
+      --grid: #2c2e31; --axis: #474747; --ring: rgba(255, 255, 255, 0.08);
+      --accent: #338ced; --accent-soft: #1757ac; --accent-wash: rgba(51, 140, 237, 0.14);
+      --orange: #e76624; --neutral-fill: #4a4f57;
+      --ramp-1: #cce3fd; --ramp-2: #84b9f3; --ramp-3: #338ced; --ramp-4: #1757ac;
+      --good-ink: #53c556; --critical-ink: #f07a7b; --band: rgba(220, 60, 61, 0.10);
+      --hero-from: #07111f; --hero-to: #0f2747;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #171819; --surface-2: #1d1f21;
+    --ink: #efefef; --ink-2: #a3a9b1; --ink-3: #7b828b;
+    --grid: #2c2e31; --axis: #474747; --ring: rgba(255, 255, 255, 0.08);
+    --accent: #338ced; --accent-soft: #1757ac; --accent-wash: rgba(51, 140, 237, 0.14);
+    --orange: #e76624; --neutral-fill: #4a4f57;
+    --ramp-1: #cce3fd; --ramp-2: #84b9f3; --ramp-3: #338ced; --ramp-4: #1757ac;
+    --good-ink: #53c556; --critical-ink: #f07a7b; --band: rgba(220, 60, 61, 0.10);
+    --hero-from: #07111f; --hero-to: #0f2747;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+
+  /* Cabeçalho */
+  header.hero {
+    background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
+    color: #fff;
+    padding: 36px 0 92px;
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
+    pointer-events: none;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; position: relative; z-index: 1; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.66); font-weight: 600; }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 10px 0 10px; font-weight: 700; letter-spacing: -0.02em; }
+  .lead { margin: 0; max-width: 680px; color: rgba(255,255,255,.80); font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; position: relative; z-index: 1; }
+  .chip { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.88); }
+  .chip b { color: #fff; font-weight: 600; }
+  .theme-btn {
+    flex: none;
+    background: rgba(255,255,255,.09); color: #fff;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .theme-btn:hover { background: rgba(255,255,255,.16); }
+  .theme-btn:focus-visible, .tbl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  main { margin-top: -64px; position: relative; z-index: 2; padding-bottom: 56px; }
+
+  /* Cartões de KPI */
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .kpi {
+    background: var(--surface); border-radius: 16px; padding: 18px 18px 16px;
+    box-shadow: var(--shadow); border: 1px solid var(--ring);
+    display: flex; flex-direction: column; min-height: 196px;
+  }
+  .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent); background: var(--accent-wash); padding: 3px 8px; border-radius: 6px; }
+  .kpi-label { font-size: 13.5px; color: var(--ink-2); margin-top: 12px; font-weight: 500; }
+  .kpi-value { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; margin-top: 2px; white-space: nowrap; }
+  .kpi-note { font-size: 12.5px; color: var(--ink-2); margin-top: auto; padding-top: 10px; }
+  .kpi-note b { color: var(--ink); font-weight: 600; }
+  .kpi-viz { margin-top: 10px; height: 34px; }
+  .status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+  .status.critical { color: var(--critical-ink); }
+  .status.good { color: var(--good-ink); }
+  .status.serious { color: var(--ink-2); }
+  .status svg { flex: none; }
+  .meter { height: 8px; border-radius: 99px; background: var(--accent-wash); position: relative; margin-top: 14px; }
+  .meter span { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--accent); }
+  .meter i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 2px; }
+  .meter-legend { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); margin-top: 6px; }
+
+  /* Descoberta */
+  .insight {
+    margin-top: 18px; background: var(--surface); border: 1px solid var(--ring); border-radius: 16px;
+    box-shadow: var(--shadow); padding: 22px 26px; display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center;
+  }
+  .insight-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-wash); display: grid; place-items: center; color: var(--accent); }
+  .insight h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  .insight p { margin: 0; color: var(--ink-2); }
+  .insight-nums { display: flex; gap: 26px; }
+  .insight-num { text-align: right; }
+  .insight-num strong { display: block; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+  .insight-num span { font-size: 12px; color: var(--ink-2); }
+
+  /* Seções */
+  .section-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 40px 0 14px; }
+  .section-title h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .section-title span { color: var(--ink-2); font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface); border-radius: 16px; border: 1px solid var(--ring); box-shadow: var(--shadow);
+    padding: 20px 22px 18px; min-width: 0; display: flex; flex-direction: column;
+  }
+  .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+  .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .card-head h3 { margin: 6px 0 2px; font-size: 16px; letter-spacing: -0.01em; }
+  .card-head p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+  .tbl-btn {
+    flex: none; font: inherit; font-size: 12px; color: var(--ink-2); background: var(--surface-2);
+    border: 1px solid var(--ring); border-radius: 8px; padding: 5px 10px; cursor: pointer;
+  }
+  .tbl-btn:hover { color: var(--ink); }
+  .chart { margin-top: 14px; position: relative; flex: 1; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart svg text { font-family: inherit; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-2); margin-top: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .table-view { display: none; margin-top: 14px; overflow-x: auto; }
+  .card.show-table .table-view { display: block; }
+  .card.show-table .chart, .card.show-table .legend { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 600; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th.n, td.n { text-align: right; }
+
+  /* Tabela de segmentos com barras */
+  .seg-row { display: grid; grid-template-columns: 82px 1fr 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+  .seg-row:last-child { border-bottom: 0; }
+  .seg-row.head { padding: 0 0 8px; font-size: 12px; color: var(--ink-2); }
+  .seg-name { font-weight: 600; font-size: 14px; }
+  .seg-name small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12px; }
+  .seg-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .seg-bar .track { flex: 1; height: 10px; border-radius: 0 4px 4px 0; position: relative; }
+  .seg-bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; }
+  .seg-bar b { font-weight: 600; min-width: 64px; text-align: right; }
+
+  /* Recomendações */
+  .recs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .rec { background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; }
+  .rec-n { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--accent); color: #fff; }
+  .rec h3 { margin: 14px 0 6px; font-size: 16.5px; letter-spacing: -0.01em; }
+  .rec p { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; }
+  .rec .impact { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--grid); display: flex; align-items: baseline; gap: 10px; }
+  .rec .impact strong { white-space: nowrap; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  .rec .impact span { font-size: 12.5px; color: var(--ink-2); }
+  .rec.primary { background: linear-gradient(160deg, var(--hero-from), var(--hero-to)); color: #fff; border-color: transparent; }
+  .rec.primary p, .rec.primary .impact span { color: rgba(255,255,255,.78); }
+  .rec.primary .rec-n { background: #fff; color: var(--hero-from); }
+  .rec.primary .impact { border-color: rgba(255,255,255,.16); }
+
+  /* Metodologia */
+  .method { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .step { background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 18px; }
+  .step small { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--ink-3); }
+  .step h4 { margin: 6px 0 6px; font-size: 14.5px; }
+  .step p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .step code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); border: 1px solid var(--ring); padding: 1px 5px; border-radius: 5px; }
+
+  footer { color: var(--ink-3); font-size: 12.5px; padding: 26px 0 40px; border-top: 1px solid var(--grid); margin-top: 40px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  /* Tooltip */
+  #tip {
+    position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .12s;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
+    box-shadow: 0 8px 28px rgba(0,0,0,.16); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; min-width: 160px;
+  }
+  #tip.on { opacity: 1; }
+  #tip .t { font-weight: 650; margin-bottom: 4px; }
+  #tip .r { display: flex; justify-content: space-between; gap: 16px; color: var(--ink-2); }
+  #tip .r b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .hit { fill: transparent; cursor: default; }
+
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .method { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .s4, .s5, .s6, .s7, .s8 { grid-column: span 12; }
+    .recs { grid-template-columns: 1fr; }
+    .insight { grid-template-columns: 1fr; }
+    .insight-nums { justify-content: flex-start; }
+    .insight-num { text-align: left; }
+  }
+  @media (max-width: 640px) {
+    .kpis, .method { grid-template-columns: 1fr; }
+    .hero-top { flex-direction: column; }
+    .seg-row { grid-template-columns: 70px 1fr; }
+    .seg-row > :last-child { grid-column: 2; }
+    .seg-row.head > :last-child { display: none; }
+    .wrap { padding: 0 16px; }
+  }
+  @media print {
+    header.hero { padding-bottom: 40px; }
+    main { margin-top: 16px; }
+    .theme-btn, .tbl-btn { display: none; }
+    .card, .kpi, .rec, .insight { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Banco de Dados II · Data Analytics Challenge</div>
+        <h1>Retail Analytics · Painel Executivo</h1>
+        <p class="lead">Rede de lojas da região metropolitana de Curitiba. Vendas, produtos, clientes e desempenho comercial transformados em cinco indicadores e uma decisão.</p>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro ou escuro">Tema escuro</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis" aria-label="Cinco indicadores principais"></section>
+
+  <section class="insight" id="insight" aria-label="Principal descoberta"></section>
+
+  <div class="section-title"><h2>O que explica os números</h2><span>Cada gráfico detalha um KPI. Passe o mouse para ver os valores ou abra a tabela.</span></div>
+
+  <section class="grid">
+    <article class="card s8" id="c-mensal">
+      <div class="card-head">
+        <div><span class="kpi-tag">KPI 1</span><h3>Receita líquida por mês</h3><p id="sub-mensal"></p></div>
+        <button class="tbl-btn" type="button">Tabela</button>
+      </div>
+      <div class="chart" data-chart="mensal" role="img" aria-label="Linha da receita líquida mensal de janeiro a outubro de 2026"></div>
+      <div class="table-view"></div>
+    </article>
+
+    <article class="card s4" id="c-categorias">
+      <div class="card-head">
+        <div><span class="kpi-tag">KPI 1</span><h3>Receita por categoria</h3><p>Vestuário lidera em receita e em volume.</p></div>
+        <button class="tbl-btn" type="button">Tabela</button>
+      </div>
+      <div class="chart" data-chart="categorias" role="img" aria-label="Barras de receita líquida por categoria"></div>
+      <div class="table-view"></div>
+    </article>
+
+    <article class="card s6" id="c-ticket">
+      <div class="card-head">
+        <div><span class="kpi-tag">KPI 2</span><h3>Ticket médio por loja</h3><p id="sub-ticket"></p></div>
+        <button class="tbl-btn" type="button">Tabela</button>
+      </div>
+      <div class="chart" data-chart="ticket" role="img" aria-label="Barras do ticket médio por loja com a média da rede"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Acima da média da rede</span><span><i style="background:var(--accent-soft)"></i>Abaixo da média da rede</span></div>
+      <div class="table-view"></div>
+    </article>
+
+    <article class="card s6" id="c-perda">
+      <div class="card-head">
+        <div><span class="kpi-tag">KPI 4</span><h3>Taxa de perda por loja</h3><p id="sub-perda"></p></div>
+        <button class="tbl-btn" type="button">Tabela</button>
+      </div>
+      <div class="chart" data-chart="perda" role="img" aria-label="Barras da taxa de cancelamento e devolução por loja"></div>
+      <div class="legend"><span><i style="background:var(--critical)"></i>Crítico, 13% ou mais</span><span><i style="background:var(--serious)"></i>Atenção, de 10% a 13%</span><span><i style="background:var(--good)"></i>OK, abaixo de 10%</span></div>
+      <div class="table-view"></div>
+    </article>
+
+    <article class="card s5" id="c-composicao">
+      <div class="card-head">
+        <div><span class="kpi-tag">KPI 3</span><h3>Para onde vai cada R$ 100 vendidos</h3><p id="sub-composicao"></p></div>
+        <button class="tbl-btn" type="button">Tabela</button>
+      </div>
+      <div class="chart" data-chart="composicao" role="img" aria-label="Barra segmentada da receita bruta em custo, margem e desconto"></div>
+      <div class="legend"><span><i style="background:var(--neutral-fill)"></i>Custo do produto</span><span><i style="background:var(--accent)"></i>Margem bruta</span><span><i style="background:var(--orange)"></i>Desconto concedido</span></div>
+      <div class="table-view"></div>
+    </article>
+
+    <article class="card s7" id="c-faixas">
+      <div class="card-head">
+        <div><span class="kpi-tag">KPI 5</span><h3>Margem por faixa de desconto</h3><p id="sub-faixas"></p></div>
+        <button class="tbl-btn" type="button">Tabela</button>
+      </div>
+      <div class="chart" data-chart="faixas" role="img" aria-label="Colunas da margem bruta em cada faixa de desconto"></div>
+      <div class="table-view"></div>
+    </article>
+
+    <article class="card s12" id="c-segmentos">
+      <div class="card-head">
+        <div><span class="kpi-tag">KPI 5</span><h3>Quem recebe o desconto</h3><p id="sub-segmentos"></p></div>
+        <button class="tbl-btn" type="button">Tabela</button>
+      </div>
+      <div class="chart" data-chart="segmentos"></div>
+      <div class="table-view"></div>
+    </article>
+  </section>
+
+  <div class="section-title"><h2>Recomendações para a diretoria</h2><span>Cada ação aponta para o indicador que vai medir o resultado.</span></div>
+  <section class="recs" id="recs"></section>
+
+  <div class="section-title"><h2>Como os dados foram tratados</h2><span>Do script da base ao painel, sem nenhum número digitado à mão.</span></div>
+  <section class="method">
+    <div class="step"><small>PASSO 1</small><h4>Auditoria</h4><p>10 checagens em <code>02_tratamento</code>: domínio de status, nulos, órfãos, duplicados, faixas válidas e preço x catálogo. A base está íntegra.</p></div>
+    <div class="step"><small>PASSO 2</small><h4>Regras de negócio</h4><p>Receita é só venda <b>Concluída</b>. Desconto aplicado sobre o bruto. Margem estimada é receita líquida menos o custo do cadastro.</p></div>
+    <div class="step"><small>PASSO 3</small><h4>Camada tratada</h4><p>A VIEW <code>vw_vendas_tratadas</code> junta as 4 tabelas e grava as regras. Conciliação: 360 linhas na tabela e 360 na VIEW.</p></div>
+    <div class="step"><small>PASSO 4</small><h4>KPIs e painel</h4><p><code>03_kpis</code> calcula os 5 KPIs e <code>04_dados_dashboard</code> exporta o JSON que este painel desenha.</p></div>
+  </section>
+
+  <footer>
+    <span>Fonte: banco <b>retail_analytics</b> (MySQL 8), dados fictícios fornecidos na disciplina.</span>
+    <span id="foot-period"></span>
+  </footer>
+</main>
+
+<div id="tip" role="tooltip"></div>
+
+<script src="dados.js"></script>
+<script>
+(() => {
+  const D = window.DADOS;
+  if (!D) {
+    document.querySelector('main').innerHTML = '<p style="padding:40px">dados.js não encontrado. Rode scripts/gerar_dashboard.sh.</p>';
+    return;
+  }
+  const T = D.totais;
+  const NS = 'http://www.w3.org/2000/svg';
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+  const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const brl0 = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+  const pct = (v, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+  const num = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const compact = (v) => v >= 1000 ? 'R$ ' + num(v / 1000, v % 1000 ? 1 : 0) + ' mil' : 'R$ ' + num(v);
+  const mesCurto = (m) => MESES[+m.slice(5) - 1];
+  const mesLongo = (m) => MESES_LONGOS[+m.slice(5) - 1] + ' de ' + m.slice(0, 4);
+  const dataBR = (s) => s.split('-').reverse().join('/');
+
+  const mensal = [...D.mensal].sort((a, b) => a.mes.localeCompare(b.mes));
+  const lojas = [...D.lojas];
+  const categorias = [...D.categorias].sort((a, b) => b.receita_liquida - a.receita_liquida);
+  const faixas = [...D.faixas_desconto].sort((a, b) => a.desconto_pct - b.desconto_pct);
+  const segmentos = [...D.segmentos].sort((a, b) => b.receita_por_cliente - a.receita_por_cliente);
+  const mediaMensal = mensal.reduce((s, m) => s + m.receita_liquida, 0) / mensal.length;
+  const statusLoja = (taxa) => taxa >= 13 ? 'critical' : taxa >= 10 ? 'serious' : 'good';
+  const STATUS_TXT = { critical: 'Crítico', serious: 'Atenção', good: 'OK' };
+
+  const criticas = lojas.filter((l) => statusLoja(l.taxa_perda_pct) === 'critical');
+  const perdaCriticas = criticas.reduce((s, l) => s + l.receita_perdida, 0);
+  const pedidosCriticas = criticas.reduce((s, l) => s + l.total_vendas, 0);
+  const custoTotal = T.receita_bruta - T.desconto_concedido - T.margem_bruta;
+  const semDesc = faixas.find((f) => f.desconto_pct === 0);
+  const comDesc = faixas.filter((f) => f.desconto_pct > 0);
+  const itensComDesc = comDesc.reduce((s, f) => s + f.itens_por_venda * f.vendas, 0) / comDesc.reduce((s, f) => s + f.vendas, 0);
+  const maxFaixa = faixas[faixas.length - 1];
+  const ultimos = mensal.slice(-2);
+  const ticketUltimos = ultimos.reduce((s, m) => s + m.receita_liquida, 0) / ultimos.reduce((s, m) => s + m.vendas, 0);
+  const melhorTicket = [...lojas].sort((a, b) => b.ticket_medio - a.ticket_medio)[0];
+  const margemSimulada = 100 * (T.margem_bruta + T.sim_ganho_margem) / (T.receita_liquida + T.sim_ganho_margem);
+
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const icon = (kind) => ({
+    critical: '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="var(--critical)"/><path d="M8 6v3.6M8 11.4v.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    serious: '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--serious)"/><path d="M8 4.5v4M8 11v.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    good: '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="m5 8.2 2 2 4-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  })[kind];
+
+  // Tooltip
+  const tip = document.getElementById('tip');
+  const showTip = (evt, title, rows) => {
+    tip.innerHTML = '<div class="t">' + title + '</div>' + rows.map(([k, v]) => '<div class="r"><span>' + k + '</span><b>' + v + '</b></div>').join('');
+    tip.classList.add('on');
+    moveTip(evt);
+  };
+  const moveTip = (evt) => {
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = evt.clientX + pad, y = evt.clientY + pad;
+    if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
+    if (y + h > innerHeight - 8) y = evt.clientY - h - pad;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  };
+  const hideTip = () => tip.classList.remove('on');
+  const bindTip = (node, title, rows, onEnter, onLeave) => {
+    node.addEventListener('mouseenter', (e) => { showTip(e, title, rows); onEnter && onEnter(); });
+    node.addEventListener('mousemove', moveTip);
+    node.addEventListener('mouseleave', () => { hideTip(); onLeave && onLeave(); });
+  };
+
+  const niceMax = (v, ticks = 4) => {
+    const raw = v * 1.08 / ticks;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+    return { max: step * ticks, step };
+  };
+  // Barra horizontal: base quadrada, ponta arredondada (4px)
+  const hbarPath = (x0, x1, y, h, r = 4) => {
+    const rr = Math.min(r, (x1 - x0) / 2, h / 2);
+    return `M${x0},${y}H${x1 - rr}A${rr},${rr} 0 0 1 ${x1},${y + rr}V${y + h - rr}A${rr},${rr} 0 0 1 ${x1 - rr},${y + h}H${x0}Z`;
+  };
+  const colPath = (x, w, y0, y1, r = 4) => {
+    const rr = Math.min(r, w / 2, (y0 - y1) / 2);
+    return `M${x},${y0}V${y1 + rr}A${rr},${rr} 0 0 1 ${x + rr},${y1}H${x + w - rr}A${rr},${rr} 0 0 1 ${x + w},${y1 + rr}V${y0}Z`;
+  };
+
+  // Cabeçalho, cartões e destaque
+  document.getElementById('chips').innerHTML = [
+    ['6', 'lojas'], ['12', 'produtos'], ['60', 'clientes'], [num(T.total_vendas), 'vendas'],
+    [dataBR(T.periodo_inicio) + ' a ' + dataBR(T.periodo_fim), '']
+  ].map(([b, t]) => '<span class="chip"><b>' + b + '</b> ' + t + '</span>').join('');
+  document.getElementById('foot-period').textContent = 'Período: ' + dataBR(T.periodo_inicio) + ' a ' + dataBR(T.periodo_fim) + ' · gerado por sql/04_dados_dashboard.sql';
+
+  const kpis = [
+    { tag: 'KPI 1', label: 'Receita líquida', value: brl(T.receita_liquida), viz: 'spark',
+      note: '<b>' + num(T.vendas_concluidas) + '</b> vendas concluídas · <b>' + num(T.itens_vendidos) + '</b> itens' },
+    { tag: 'KPI 2', label: 'Ticket médio', value: brl(T.ticket_medio),
+      note: 'Melhor loja: <b>' + melhorTicket.loja + '</b> com ' + brl(melhorTicket.ticket_medio),
+      extra: '<div class="kpi-note" style="padding-top:12px;margin-top:0">Set e out: <b>' + brl(ticketUltimos) + '</b> por venda</div>' },
+    { tag: 'KPI 3', label: 'Margem bruta estimada', value: pct(T.margem_pct, 2),
+      viz: 'meter', note: brl(T.margem_bruta) + ' de margem no período' },
+    { tag: 'KPI 4', label: 'Taxa de perda', value: pct(T.taxa_perda_pct, 2),
+      status: 'critical', statusTxt: brl0(T.receita_perdida) + ' não viraram receita',
+      note: '<b>' + T.canceladas + '</b> canceladas · <b>' + T.devolvidas + '</b> devolvidas de ' + T.total_vendas },
+    { tag: 'KPI 5', label: 'Desconto concedido', value: brl(T.desconto_concedido),
+      note: '<b>' + pct(T.vendas_com_desconto_pct) + '</b> das vendas · ' + pct(T.desconto_sobre_bruta_pct, 2) + ' da receita bruta',
+      status: 'serious', statusTxt: 'Não aumentou o volume' }
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map((k, i) => `
+    <div class="kpi">
+      <div class="kpi-head"><span class="kpi-tag">${k.tag}</span></div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      ${k.viz === 'spark' ? '<svg class="kpi-viz" id="spark" aria-hidden="true"></svg>' : ''}
+      ${k.viz === 'meter' ? `<div class="meter" aria-hidden="true"><span style="width:${(T.margem_pct / 50) * 100}%"></span><i style="left:${(T.margem_potencial_pct / 50) * 100}%"></i></div><div class="meter-legend"><span>0%</span><span>potencial ${pct(T.margem_potencial_pct, 0)}</span></div>` : ''}
+      ${k.status ? `<div class="status ${k.status}" style="margin-top:10px">${icon(k.status)}${k.statusTxt}</div>` : ''}
+      ${k.extra || ''}
+      <div class="kpi-note">${k.note}</div>
+    </div>`).join('');
+
+  document.getElementById('insight').innerHTML = `
+    <div class="insight-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></div>
+    <div>
+      <h2>O desconto não está comprando volume</h2>
+      <p>Quem compra sem desconto leva <b>${num(semDesc.itens_por_venda, 2)}</b> itens por venda. Com desconto, leva <b>${num(itensComDesc, 2)}</b>. Como todo produto sai do catálogo com ${pct(T.margem_potencial_pct, 0)} de margem, cada ponto de desconto sai direto do lucro.</p>
+    </div>
+    <div class="insight-nums">
+      <div class="insight-num"><strong>${pct(semDesc.margem_pct)}</strong><span>margem sem desconto</span></div>
+      <div class="insight-num"><strong>${pct(maxFaixa.margem_pct)}</strong><span>margem com ${num(maxFaixa.desconto_pct)}% de desconto</span></div>
+    </div>`;
+
+  // Legendas dos cartões
+  const quedaSet = mensal.find((m) => m.mes.endsWith('-09'));
+  document.getElementById('sub-mensal').textContent =
+    'Pico em maio e junho. Em setembro e outubro o número de vendas se manteve, mas o ticket caiu para ' + brl(ticketUltimos) + '.';
+  document.getElementById('sub-ticket').textContent =
+    lojas.filter((l) => l.ticket_medio >= T.ticket_medio).length + ' lojas acima da média de ' + brl(T.ticket_medio) + '. As três de Curitiba ficam abaixo.';
+  document.getElementById('sub-perda').textContent =
+    criticas.map((l) => l.loja).join(' e ') + ' concentram ' + pct(100 * perdaCriticas / T.receita_perdida) + ' da receita perdida com ' + pct(100 * pedidosCriticas / T.total_vendas) + ' dos pedidos.';
+  document.getElementById('sub-composicao').textContent =
+    'Margem real de ' + pct(T.margem_pct, 2) + ' contra ' + pct(T.margem_potencial_pct, 0) + ' de catálogo. A diferença é o desconto.';
+  document.getElementById('sub-faixas').textContent =
+    'Cada 5 pontos de desconto tiram cerca de 3 pontos de margem, e a quantidade por venda não sobe.';
+  document.getElementById('sub-segmentos').textContent =
+    'O cliente Premium, que mais gasta, é o que menos recebe desconto. O desconto vai para quem traz menos receita.';
+
+  // Gráficos
+  const charts = {
+    mensal(host) {
+      const W = host.clientWidth, H = 290, m = { t: 22, r: 72, b: 30, l: 52 };
+      const { max, step } = niceMax(Math.max(...mensal.map((d) => d.receita_liquida)));
+      const iw = W - m.l - m.r, ih = H - m.t - m.b;
+      const x = (i) => m.l + (i * iw) / (mensal.length - 1);
+      const y = (v) => m.t + ih * (1 - v / max);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, host);
+
+      const i9 = mensal.length - 2;
+      el('rect', { x: x(i9) - iw / (mensal.length - 1) / 2, y: m.t, width: iw / (mensal.length - 1) * 1.5 + 2, height: ih, style: 'fill:var(--band)', rx: 6 }, svg);
+      el('text', { x: x(i9) - iw / (mensal.length - 1) / 2 + 8, y: m.t + 14, 'font-size': 11.5, style: 'fill:var(--critical-ink)', 'font-weight': 600, text: 'ticket em queda' }, svg);
+
+      for (let v = 0; v <= max; v += step) {
+        el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), style: `stroke:var(${v === 0 ? '--axis' : '--grid'})`, 'stroke-width': 1 }, svg);
+        el('text', { x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11.5, style: 'fill:var(--ink-2)', text: compact(v) }, svg);
+      }
+      mensal.forEach((d, i) => el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11.5, style: 'fill:var(--ink-2)', text: mesCurto(d.mes) }, svg));
+
+      el('line', { x1: m.l, x2: W - m.r, y1: y(mediaMensal), y2: y(mediaMensal), style: 'stroke:var(--ink-3)', 'stroke-width': 1 }, svg);
+      el('text', { x: W - m.r + 8, y: y(mediaMensal) + 4, 'font-size': 11.5, style: 'fill:var(--ink-2)', text: 'média ' + compact(mediaMensal) }, svg);
+
+      const pts = mensal.map((d, i) => [x(i), y(d.receita_liquida)]);
+      const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join('');
+      el('path', { d: line + `L${x(mensal.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, style: 'fill:var(--accent-wash)' }, svg);
+      el('path', { d: line, fill: 'none', style: 'stroke:var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+
+      const cross = el('line', { y1: m.t, y2: y(0), style: 'stroke:var(--axis)', 'stroke-width': 1, opacity: 0 }, svg);
+      const dots = pts.map((p) => el('circle', { cx: p[0], cy: p[1], r: 4, style: 'fill:var(--accent);stroke:var(--surface)', 'stroke-width': 2 }, svg));
+
+      const iMax = mensal.reduce((b, d, i) => d.receita_liquida > mensal[b].receita_liquida ? i : b, 0);
+      el('text', { x: pts[iMax][0], y: pts[iMax][1] - 12, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, style: 'fill:var(--ink)', text: compact(mensal[iMax].receita_liquida) }, svg);
+      const last = pts[pts.length - 1];
+      el('text', { x: last[0] + 10, y: last[1] + 4, 'font-size': 12, 'font-weight': 600, style: 'fill:var(--ink)', text: compact(mensal[mensal.length - 1].receita_liquida) }, svg);
+
+      const colW = iw / (mensal.length - 1);
+      mensal.forEach((d, i) => {
+        const hit = el('rect', { class: 'hit', x: x(i) - colW / 2, y: m.t, width: colW, height: ih }, svg);
+        bindTip(hit, mesLongo(d.mes), [
+          ['Receita líquida', brl(d.receita_liquida)],
+          ['Vendas concluídas', num(d.vendas)],
+          ['Ticket médio', brl(d.ticket_medio)],
+          ['vs média mensal', (d.receita_liquida >= mediaMensal ? '+' : '') + pct(100 * (d.receita_liquida / mediaMensal - 1))]
+        ], () => { cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 1); dots[i].setAttribute('r', 6); },
+           () => { cross.setAttribute('opacity', 0); dots[i].setAttribute('r', 4); });
+      });
+      return [['Mês', 'Receita líquida', 'Vendas', 'Ticket médio'],
+        mensal.map((d) => [mesLongo(d.mes), brl(d.receita_liquida), num(d.vendas), brl(d.ticket_medio)])];
+    },
+
+    categorias(host) {
+      return hbars(host, categorias, {
+        label: (d) => d.categoria,
+        value: (d) => d.receita_liquida,
+        fmt: (d) => compact(d.receita_liquida),
+        color: () => 'var(--accent)',
+        tip: (d) => [d.categoria, [['Receita líquida', brl(d.receita_liquida)], ['Participação', pct(100 * d.receita_liquida / T.receita_liquida)], ['Itens vendidos', num(d.itens)], ['Margem', pct(d.margem_pct)]]],
+        table: [['Categoria', 'Receita líquida', 'Participação', 'Itens', 'Margem'],
+          categorias.map((d) => [d.categoria, brl(d.receita_liquida), pct(100 * d.receita_liquida / T.receita_liquida), num(d.itens), pct(d.margem_pct)])],
+        labelW: 92
+      });
+    },
+
+    ticket(host) {
+      const rows = [...lojas].sort((a, b) => b.ticket_medio - a.ticket_medio);
+      return hbars(host, rows, {
+        label: (d) => d.loja,
+        sub: (d) => d.cidade,
+        value: (d) => d.ticket_medio,
+        fmt: (d) => brl(d.ticket_medio),
+        color: (d) => d.ticket_medio >= T.ticket_medio ? 'var(--accent)' : 'var(--accent-soft)',
+        ref: { value: T.ticket_medio, label: 'média ' + brl(T.ticket_medio) },
+        tip: (d) => [d.loja + ' · ' + d.cidade, [['Ticket médio', brl(d.ticket_medio)], ['Itens por venda', num(d.itens_por_venda, 2)], ['Vendas concluídas', num(d.vendas_concluidas)], ['Receita líquida', brl(d.receita_liquida)]]],
+        table: [['Loja', 'Cidade', 'Ticket médio', 'Itens/venda', 'Vendas', 'Receita líquida'],
+          rows.map((d) => [d.loja, d.cidade, brl(d.ticket_medio), num(d.itens_por_venda, 2), num(d.vendas_concluidas), brl(d.receita_liquida)])]
+      });
+    },
+
+    perda(host) {
+      const rows = [...lojas].sort((a, b) => b.taxa_perda_pct - a.taxa_perda_pct);
+      return hbars(host, rows, {
+        label: (d) => d.loja,
+        sub: (d) => d.canceladas + ' canc. · ' + d.devolvidas + ' dev.',
+        value: (d) => d.taxa_perda_pct,
+        fmt: (d) => pct(d.taxa_perda_pct) + ' · ' + brl0(d.receita_perdida),
+        color: (d) => 'var(--' + statusLoja(d.taxa_perda_pct) + ')',
+        ref: { value: T.taxa_perda_pct, label: 'rede ' + pct(T.taxa_perda_pct) },
+        maxOverride: 20,
+        tip: (d) => [d.loja, [['Status', STATUS_TXT[statusLoja(d.taxa_perda_pct)]], ['Taxa de perda', pct(d.taxa_perda_pct)], ['Canceladas', num(d.canceladas)], ['Devolvidas', num(d.devolvidas)], ['Receita perdida', brl(d.receita_perdida)]]],
+        table: [['Loja', 'Status', 'Taxa de perda', 'Canceladas', 'Devolvidas', 'Total de vendas', 'Receita perdida'],
+          rows.map((d) => [d.loja, STATUS_TXT[statusLoja(d.taxa_perda_pct)], pct(d.taxa_perda_pct), num(d.canceladas), num(d.devolvidas), num(d.total_vendas), brl(d.receita_perdida)])],
+        status: (d) => statusLoja(d.taxa_perda_pct)
+      });
+    },
+
+    composicao(host) {
+      const custo = { k: 'Custo do produto', v: custoTotal, c: 'var(--neutral-fill)', ink: 'var(--ink)' };
+      const linhas = [
+        { titulo: 'Sem desconto', sub: 'teto do catálogo', parts: [custo, { k: 'Margem bruta', v: T.receita_bruta - custoTotal, c: 'var(--accent)', ink: '#fff' }] },
+        { titulo: 'Real', sub: 'o que aconteceu', parts: [custo, { k: 'Margem bruta', v: T.margem_bruta, c: 'var(--accent)', ink: '#fff' }, { k: 'Desconto concedido', v: T.desconto_concedido, c: 'var(--orange)', ink: '#fff' }] }
+      ];
+      const W = host.clientWidth, barH = 48, gap = 2, rowH = 104, top = 6, H = top + rowH * linhas.length + 24;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, host);
+      linhas.forEach((ln, li) => {
+        const y0 = top + li * rowH;
+        el('text', { x: 0, y: y0 + 14, 'font-size': 13, 'font-weight': 600, style: 'fill:var(--ink)', text: ln.titulo }, svg);
+        el('text', { x: 0 + ln.titulo.length * 8 + 10, y: y0 + 14, 'font-size': 12, style: 'fill:var(--ink-2)', text: ln.sub }, svg);
+        let x0 = 0;
+        const usable = W - gap * (ln.parts.length - 1);
+        ln.parts.forEach((p) => {
+          const w = usable * p.v / T.receita_bruta;
+          const per100 = 100 * p.v / T.receita_bruta;
+          const yb = y0 + 28;
+          const r = el('rect', { x: x0, y: yb, width: w, height: barH, rx: 4, style: `fill:${p.c}` }, svg);
+          const label = 'R$ ' + num(per100, 0);
+          if (w > 64) {
+            el('text', { x: x0 + 12, y: yb + barH / 2 + 5, 'font-size': 15, 'font-weight': 650, style: `fill:${p.ink}`, text: label }, svg);
+          } else {
+            el('text', { x: x0 + w, y: yb + barH + 18, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 650, style: 'fill:var(--ink)', text: label }, svg);
+          }
+          bindTip(r, p.k + ' · ' + ln.titulo.toLowerCase(), [['Valor no período', brl(p.v)], ['A cada R$ 100 brutos', 'R$ ' + num(per100, 2)]]);
+          x0 += w + gap;
+        });
+      });
+      el('text', { x: 0, y: H - 4, 'font-size': 12.5, style: 'fill:var(--ink-2)', text: 'Base: receita bruta de ' + brl(T.receita_bruta) + ' nas vendas concluídas' }, svg);
+      return [['Cenário', 'Custo', 'Margem bruta', 'Desconto'], [
+        ['Sem desconto (teto)', brl(custoTotal), brl(T.receita_bruta - custoTotal), brl(0)],
+        ['Real', brl(custoTotal), brl(T.margem_bruta), brl(T.desconto_concedido)]
+      ]];
+    },
+
+    faixas(host) {
+      const W = host.clientWidth, H = 290, m = { t: 30, r: 16, b: 58, l: 44 };
+      const iw = W - m.l - m.r, ih = H - m.t - m.b;
+      const max = 50;
+      const y = (v) => m.t + ih * (1 - v / max);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, host);
+      for (let v = 0; v <= max; v += 10) {
+        el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), style: `stroke:var(${v === 0 ? '--axis' : '--grid'})` }, svg);
+        el('text', { x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11.5, style: 'fill:var(--ink-2)', text: v + '%' }, svg);
+      }
+      const band = iw / faixas.length, cw = Math.min(56, band * 0.5);
+      faixas.forEach((d, i) => {
+        const cx = m.l + band * i + band / 2;
+        const p = el('path', { d: colPath(cx - cw / 2, cw, y(0), y(d.margem_pct)), style: `fill:var(--ramp-${i + 1})` }, svg);
+        el('text', { x: cx, y: y(d.margem_pct) - 9, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 650, style: 'fill:var(--ink)', text: pct(d.margem_pct) }, svg);
+        el('text', { x: cx, y: H - m.b + 20, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, style: 'fill:var(--ink)', text: band < 110 ? num(d.desconto_pct) + '%' : d.desconto_pct === 0 ? 'Sem desconto' : num(d.desconto_pct) + '% de desconto' }, svg);
+        el('text', { x: cx, y: H - m.b + 38, 'text-anchor': 'middle', 'font-size': 11.5, style: 'fill:var(--ink-2)', text: num(d.itens_por_venda, 2) + (band < 110 ? ' itens' : ' itens/venda') }, svg);
+        const hit = el('rect', { class: 'hit', x: cx - band / 2, y: m.t, width: band, height: ih }, svg);
+        bindTip(hit, d.desconto_pct === 0 ? 'Sem desconto' : num(d.desconto_pct) + '% de desconto', [
+          ['Margem bruta', pct(d.margem_pct)], ['Vendas', num(d.vendas)], ['Itens por venda', num(d.itens_por_venda, 2)],
+          ['Ticket médio', brl(d.ticket_medio)], ['Desconto concedido', brl(d.desconto_concedido)]
+        ], () => p.setAttribute('opacity', .82), () => p.removeAttribute('opacity'));
+      });
+      return [['Faixa', 'Vendas', 'Itens/venda', 'Ticket médio', 'Desconto concedido', 'Margem'],
+        faixas.map((d) => [num(d.desconto_pct) + '%', num(d.vendas), num(d.itens_por_venda, 2), brl(d.ticket_medio), brl(d.desconto_concedido), pct(d.margem_pct)])];
+    },
+
+    segmentos(host) {
+      const maxR = Math.max(...segmentos.map((s) => s.receita_por_cliente));
+      host.innerHTML = `
+        <div class="seg-row head"><span>Segmento</span><span>Receita por cliente</span><span>Compras com desconto</span></div>
+        ${segmentos.map((s) => `
+          <div class="seg-row">
+            <div class="seg-name">${s.segmento}<small>${s.clientes} clientes</small></div>
+            <div class="seg-bar" data-seg="${s.segmento}" data-k="r"><div class="track"><div class="fill" style="width:${100 * s.receita_por_cliente / maxR}%;background:var(--accent)"></div></div><b>${brl0(s.receita_por_cliente)}</b></div>
+            <div class="seg-bar" data-seg="${s.segmento}" data-k="d"><div class="track"><div class="fill" style="width:${s.compras_com_desconto_pct}%;background:var(--orange)"></div></div><b>${pct(s.compras_com_desconto_pct)}</b></div>
+          </div>`).join('')}`;
+      host.querySelectorAll('.seg-bar').forEach((n) => {
+        const s = segmentos.find((x) => x.segmento === n.dataset.seg);
+        bindTip(n, 'Cliente ' + s.segmento, [['Clientes', num(s.clientes)], ['Receita líquida', brl(s.receita_liquida)], ['Receita por cliente', brl(s.receita_por_cliente)], ['Compras com desconto', pct(s.compras_com_desconto_pct)], ['Desconto concedido', brl(s.desconto_concedido)]]);
+      });
+      return [['Segmento', 'Clientes', 'Receita líquida', 'Receita por cliente', 'Compras com desconto', 'Desconto concedido'],
+        segmentos.map((s) => [s.segmento, num(s.clientes), brl(s.receita_liquida), brl(s.receita_por_cliente), pct(s.compras_com_desconto_pct), brl(s.desconto_concedido)])];
+    }
+  };
+
+  function hbars(host, rows, o) {
+    const rowH = 46, barH = 18, labelW = o.labelW || 118, valueW = o.status ? 150 : 104;
+    const W = host.clientWidth, top = o.ref ? 22 : 4, H = top + rows.length * rowH;
+    const iw = W - labelW - valueW;
+    const vmax = o.maxOverride || niceMax(Math.max(...rows.map(o.value))).max;
+    const x = (v) => labelW + iw * v / vmax;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, host);
+    el('line', { x1: labelW, x2: labelW, y1: top - 4, y2: H - 6, style: 'stroke:var(--axis)' }, svg);
+    if (o.ref) {
+      el('line', { x1: x(o.ref.value), x2: x(o.ref.value), y1: top - 4, y2: H - 6, style: 'stroke:var(--ink-3)' }, svg);
+      el('text', { x: x(o.ref.value), y: 12, 'text-anchor': 'middle', 'font-size': 11.5, style: 'fill:var(--ink-2)', text: o.ref.label }, svg);
+    }
+    rows.forEach((d, i) => {
+      const yc = top + i * rowH + rowH / 2;
+      el('text', { x: 0, y: o.sub ? yc - 2 : yc + 4, 'font-size': 13, 'font-weight': 600, style: 'fill:var(--ink)', text: o.label(d) }, svg);
+      if (o.sub) el('text', { x: 0, y: yc + 14, 'font-size': 11.5, style: 'fill:var(--ink-2)', text: o.sub(d) }, svg);
+      const bar = el('path', { d: hbarPath(labelW, x(o.value(d)), yc - barH / 2, barH), style: `fill:${o.color(d)}` }, svg);
+      el('text', { x: x(o.value(d)) + 8, y: yc + 4, 'font-size': 12.5, 'font-weight': 600, style: 'fill:var(--ink)', text: o.fmt(d) }, svg);
+      if (o.status) {
+        const s = o.status(d);
+        const g = el('g', { transform: `translate(${W - 66},${yc - 7})` }, svg);
+        g.innerHTML = icon(s).replace(/<svg[^>]*>|<\/svg>/g, '');
+        g.setAttribute('transform', `translate(${W - 66},${yc - 7}) scale(0.875)`);
+        el('text', { x: W - 48, y: yc + 4, 'font-size': 12, 'font-weight': 600, style: `fill:var(${s === 'critical' ? '--critical-ink' : s === 'good' ? '--good-ink' : '--ink-2'})`, text: STATUS_TXT[s] }, svg);
+      }
+      const [title, tipRows] = o.tip(d);
+      const hit = el('rect', { class: 'hit', x: 0, y: yc - rowH / 2, width: W, height: rowH }, svg);
+      bindTip(hit, title, tipRows, () => bar.setAttribute('opacity', .82), () => bar.removeAttribute('opacity'));
+    });
+    return o.table;
+  }
+
+  const renderTable = ([head, rows]) => '<table><thead><tr>' + head.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map((r) => '<tr>' + r.map((c, i) => `<td class="${i ? 'n' : ''}">${c}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+
+  function renderAll() {
+    hideTip();
+    document.querySelectorAll('[data-chart]').forEach((host) => {
+      host.innerHTML = '';
+      const table = charts[host.dataset.chart](host);
+      host.closest('.card').querySelector('.table-view').innerHTML = renderTable(table);
+    });
+    const sp = document.getElementById('spark');
+    if (sp) {
+      sp.innerHTML = '';
+      const W = sp.clientWidth || 180, H = 34, max = Math.max(...mensal.map((d) => d.receita_liquida));
+      sp.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const px = (i) => 4 + i * (W - 8) / (mensal.length - 1), py = (v) => H - 4 - (H - 8) * v / max;
+      el('path', { d: mensal.map((d, i) => (i ? 'L' : 'M') + px(i) + ',' + py(d.receita_liquida)).join(''), fill: 'none', style: 'stroke:var(--accent-soft)', 'stroke-width': 2, 'stroke-linejoin': 'round' }, sp);
+      const l = mensal.length - 1;
+      el('circle', { cx: px(l), cy: py(mensal[l].receita_liquida), r: 4, style: 'fill:var(--accent);stroke:var(--surface)', 'stroke-width': 2 }, sp);
+    }
+  }
+
+  document.querySelectorAll('.tbl-btn').forEach((b) => b.addEventListener('click', () => {
+    const card = b.closest('.card');
+    const on = card.classList.toggle('show-table');
+    b.textContent = on ? 'Gráfico' : 'Tabela';
+  }));
+
+  // Recomendações
+  document.getElementById('recs').innerHTML = `
+    <div class="rec primary">
+      <div class="rec-n">1</div>
+      <h3>Teto de 5% de desconto, liberado só para Premium</h3>
+      <p>O desconto não aumentou a quantidade por venda. Limitar as vendas de 10% e 15% a 5% devolve margem sem perder volume. Mede com o KPI 3 e o KPI 5.</p>
+      <div class="impact"><strong>+${brl(T.sim_ganho_margem)}</strong><span>de margem no período (${T.sim_vendas_afetadas} vendas). Margem vai de ${pct(T.margem_pct, 2)} para ${pct(margemSimulada, 2)}.</span></div>
+    </div>
+    <div class="rec">
+      <div class="rec-n">2</div>
+      <h3>Plano de perdas em ${criticas.map((l) => l.loja).join(' e ')}</h3>
+      <p>Registrar o motivo de todo cancelamento e devolução e conferir o pedido antes de fechar a venda. Meta: trazer as duas lojas para a taxa da rede (${pct(T.taxa_perda_pct)}). Mede com o KPI 4.</p>
+      <div class="impact"><strong>${brl0(perdaCriticas)}</strong><span>perdidos nessas duas lojas, ${pct(100 * perdaCriticas / T.receita_perdida)} do total da rede.</span></div>
+    </div>
+    <div class="rec">
+      <div class="rec-n">3</div>
+      <h3>Recuperar o ticket do segundo semestre</h3>
+      <p>Em setembro e outubro o volume se manteve, mas cada venda valeu menos. Levar a prática da loja ${melhorTicket.loja} (${num(melhorTicket.itens_por_venda, 2)} itens por venda) às lojas de Curitiba com kits e venda casada. Mede com o KPI 2.</p>
+      <div class="impact"><strong>${brl(ticketUltimos)}</strong><span>ticket de set e out, contra ${brl(T.ticket_medio)} na média do ano.</span></div>
+    </div>`;
+
+  // Tema
+  const btn = document.getElementById('themeBtn');
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const syncBtn = () => { btn.textContent = isDark() ? 'Tema claro' : 'Tema escuro'; };
+  btn.addEventListener('click', () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; syncBtn(); });
+  syncBtn();
+
+  renderAll();
+  let t;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderAll, 120); });
+})();
+</script>
+</body>
+</html>
